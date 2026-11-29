@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
 
 const TICKER_APP_URL = process.env.NEXT_PUBLIC_TICKER_APP_URL as string;
@@ -11,8 +11,8 @@ export const scanTicket = async (
   supermarket: "DISCO" | "EASY" | "JUMBO" | "COTO"
 ) => {
   try {
-    const useCookies = cookies();
-    const token = useCookies.get("token");
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token");
 
     const body = {
       supermarket,
@@ -61,7 +61,7 @@ export const scanTicket = async (
     }
 
     const data = await response.json();
-    revalidateTag("tickets");
+    updateTag("tickets");
     return { success: true, ...data };
   } catch (error) {
     throw new Error(JSON.stringify(error));

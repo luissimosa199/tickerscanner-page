@@ -7,11 +7,12 @@ const TICKER_APP_URL = process.env.NEXT_PUBLIC_TICKER_APP_URL as string;
 export const login = async (formData: FormData) => {
   const email = formData.get("email");
   const password = formData.get("password");
-  const user_agent_id = cookies().get("user_agent_id")?.value;
-
   if (!email || !password) {
     return { success: false, error: "Email and password are required" };
   }
+
+  const cookieStore = await cookies();
+  const user_agent_id = cookieStore.get("user_agent_id")?.value;
 
   try {
     const response = await fetch(`${TICKER_APP_URL}/auth/login`, {
@@ -36,7 +37,7 @@ export const login = async (formData: FormData) => {
 
     const oneMonth = 30 * 24 * 60 * 60 * 1000;
 
-    cookies().set("token", token, { maxAge: oneMonth, httpOnly: true });
+    cookieStore.set("token", token, { maxAge: oneMonth, httpOnly: true });
 
     // return redirect("/dashboard");
 

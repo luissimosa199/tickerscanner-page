@@ -85,7 +85,6 @@ const useTicketParser = () => {
     } catch (err) {
       console.log("onSuccess", err);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {

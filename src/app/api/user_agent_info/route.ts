@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import { Client } from "pg";
 
 export async function POST(req: Request) {
-  const useCookie = cookies();
+  const cookieStore = await cookies();
   const { userData } = await req.json();
   const newUserAgentId = uuidv4() as string;
 
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
 
     await client.query("COMMIT");
 
-    useCookie.set("user_agent_id", newUserAgentId, {
+    cookieStore.set("user_agent_id", newUserAgentId, {
       httpOnly: process.env.NODE_ENV !== "development",
       expires: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
       sameSite: "strict",

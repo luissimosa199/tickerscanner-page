@@ -9,9 +9,7 @@ export const dynamic = "force-dynamic";
 
 const StatsPage = async () => {
   const response = await fetch(`${TICKER_APP_URL}/stats/mainStats`, {
-    next: {
-      tags: ["stats"],
-    },
+    cache: "no-store",
   });
 
   if (!response.ok) {

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import React from "react";
 
-const DuplicateTicket = ({
+const DuplicateTicket = async ({
   searchParams,
 }: {
-  searchParams: { _id: string };
+  searchParams: Promise<{ _id: string }>;
 }) => {
-  const { _id } = searchParams;
+  const { _id } = await searchParams;
 
   return (
     <main className="bg-red-500 h-screen px-2 py-4">

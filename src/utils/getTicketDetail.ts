@@ -5,7 +5,9 @@ const TICKER_APP_URL = process.env.NEXT_PUBLIC_TICKER_APP_URL as string;
 export const getTicketDetails = async (
   _id: string
 ): Promise<Ticket | Error> => {
-  const response = await fetch(`${TICKER_APP_URL}/tickets/${_id}`);
+  const response = await fetch(`${TICKER_APP_URL}/tickets/${_id}`, {
+    cache: "no-store",
+  });
 
   if (!response.ok) {
     console.log("error", response.statusText);
