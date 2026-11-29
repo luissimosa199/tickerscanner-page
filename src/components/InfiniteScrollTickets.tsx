@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef } from "react";
 import TicketComponent from "./TicketCard";
 import {
   HydrationBoundary,
@@ -9,7 +9,6 @@ import {
 } from "@tanstack/react-query";
 
 const InfiniteScrollTickets = () => {
-  const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
   const queryClient = useQueryClient();
   const dehydratedState = dehydrate(queryClient);
   const loader = useRef<HTMLDivElement>(null);
@@ -29,7 +28,7 @@ const InfiniteScrollTickets = () => {
   });
 
   const nearBottomOfPage = useCallback(
-    (loader: React.RefObject<HTMLDivElement>) => {
+    (loader: React.RefObject<HTMLDivElement | null>) => {
       if (!hasNextPage) {
         return;
       }
@@ -49,8 +48,7 @@ const InfiniteScrollTickets = () => {
       !isFetching &&
       hasNextPage &&
       loader.current &&
-      nearBottomOfPage(loader) &&
-      !isFetchingNextPage
+      nearBottomOfPage(loader)
     ) {
       fetchNextPage();
     }
@@ -58,13 +56,8 @@ const InfiniteScrollTickets = () => {
     isFetching,
     hasNextPage,
     nearBottomOfPage,
-    isFetchingNextPage,
     fetchNextPage,
   ]);
-
-  React.useEffect(() => {
-    setIsFetchingNextPage(isFetching);
-  }, [isFetching]);
 
   React.useEffect(() => {
     window.addEventListener("scroll", handleScroll);

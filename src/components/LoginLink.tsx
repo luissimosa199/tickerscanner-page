@@ -2,8 +2,9 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import React from "react";
 
-const LoginLink = () => {
-  const isLogged = cookies().has("token");
+const LoginLink = async () => {
+  const cookieStore = await cookies();
+  const isLogged = cookieStore.has("token");
 
   return (
     <Link

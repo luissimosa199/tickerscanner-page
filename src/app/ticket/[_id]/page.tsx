@@ -3,8 +3,13 @@ import OneTicketView from "@/components/OneTicketCard";
 import { getTicketDetails } from "@/utils/getTicketDetail";
 import React from "react";
 
-const Ticket = async ({ params }: { params: { _id: string } }) => {
-  const ticket = await getTicketDetails(params._id as string);
+const Ticket = async ({
+  params,
+}: {
+  params: Promise<{ _id: string }>;
+}) => {
+  const { _id } = await params;
+  const ticket = await getTicketDetails(_id);
 
   if (ticket instanceof Error)
     return (

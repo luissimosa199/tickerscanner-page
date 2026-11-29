@@ -5,7 +5,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_TICKER_APP_URL}/tickets?page=${page}&limit=10`
+      `${process.env.NEXT_PUBLIC_TICKER_APP_URL}/tickets?page=${page}&limit=10`,
+      { cache: "no-store" }
     );
     const data = await response.json();
 

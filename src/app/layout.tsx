@@ -16,12 +16,13 @@ export const viewport: Viewport = {
   themeColor: "#ef4444",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user_agent_id = cookies()?.get("user_agent_id")?.value;
+  const cookieStore = await cookies();
+  const user_agent_id = cookieStore.get("user_agent_id")?.value;
 
   return (
     <html lang="es-419">
