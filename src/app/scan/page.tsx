@@ -1,44 +1,26 @@
 import Link from "next/link";
-import React from "react";
+import ReceiptCapture from "./ReceiptCapture";
 
-const Page = () => {
+export default function ScanPage() {
   return (
-    <main className="bg-red-500">
-      <div className="min-h-screen flex flex-col gap-6 pt-4 justify-between items-center">
-        <div className="w-full relative">
-          <h1 className="font-bold text-2xl text-white text-center">
-            Ticker Scanner
-          </h1>
-          <div className="w-8 h-8 bg-white absolute right-2 top-0 rounded-full flex justify-center items-center">
-            <Link href="/dashboard">
-              <span>🙆‍♂️</span>
-            </Link>
-          </div>
-        </div>
-        <div className="flex flex-col gap-4 items-center px-6 text-center">
-          <span className="text-8xl grayscale opacity-60">📷</span>
-          <span className="bg-red-900 text-white uppercase tracking-widest text-sm font-bold rounded-full px-4 py-1">
-            Deprecated
-          </span>
-          <p className="text-white text-lg max-w-sm">
-            El escaneo de tickets ya no está disponible. Esta es una demo de
-            solo lectura con los tickets que ya fueron escaneados.
-          </p>
-        </div>
-        <div className="flex justify-center w-full px-24">
-          <Link
-            href="/dashboard"
-            className="bg-white rounded-full px-6 py-4 w-full sm:max-w-xs text-red-500 text-center text-lg font-bold"
-          >
-            Ver tickets
+    <main className="min-h-screen bg-stone-100 text-stone-950">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
+          <Link href="/dashboard" className="text-sm font-semibold text-red-700">
+            Volver a tickets
           </Link>
+          <span className="text-sm font-bold">TickerScanner</span>
         </div>
-        <p className="text-red-900 font-semibold text-sm">
-          Desarrollado por Luis Simosa, {new Date().getFullYear()}
+      </header>
+      <section className="mx-auto max-w-3xl px-5 pb-12 pt-8 sm:pt-12">
+        <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
+          Fotografiar un ticket
+        </h1>
+        <p className="mb-7 mt-3 text-stone-600">
+          Enfocá el ticket completo y asegurate de que se pueda leer.
         </p>
-      </div>
+        <ReceiptCapture />
+      </section>
     </main>
   );
-};
-
-export default Page;
+}
