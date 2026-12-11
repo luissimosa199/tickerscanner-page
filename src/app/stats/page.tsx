@@ -1,3 +1,5 @@
+import { requireToken } from "@/utils/auth";
+import { redirect } from "next/navigation";
 import React from "react";
 import StatCard from "@/components/StatCard";
 import { Statistic, StatisticId } from "@/types";
@@ -8,10 +10,13 @@ const TICKER_APP_URL = process.env.NEXT_PUBLIC_TICKER_APP_URL as string;
 export const dynamic = "force-dynamic";
 
 const StatsPage = async () => {
+  const token = await requireToken();
   const response = await fetch(`${TICKER_APP_URL}/stats/mainStats`, {
     cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
   });
 
+  if (response.status === 401) redirect("/login");
   if (!response.ok) {
     console.log("error", response.statusText);
     return (
