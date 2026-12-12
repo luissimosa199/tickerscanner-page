@@ -1,3 +1,20 @@
+# Linewise (Ticket Scanner) - Web App, Playground & Docs
+
+> **Chat-to-Webhook & ERP Document Router** — turn WhatsApp snaps, forwarded emails, and PDFs into math-verified line items in seconds.
+
+This repo is the web front end of **Linewise**; the core API and workers live in `ticker-scanner`. Full vision, architecture and roadmap: [PRODUCT-BRIEF.md](PRODUCT-BRIEF.md).
+
+## Target scope of this repo
+
+- **Zero-signup "Receipt-to-JSON" playground:** drop a receipt, see the JSON, math check and sample webhook payload.
+- **Product site & docs:** pricing, `POST /v1/extract` reference (sync/async), webhook signing (`HMAC-SHA256`) and replay inspector.
+- **Workspace dashboard:** review/confirm/edit documents, vendor & category rules, custom schemas, delivery logs.
+- **Integrations & settings:** OAuth connections (Google, Meta, GitHub), Sheets/Drive/S3, NetSuite/QuickBooks, WhatsApp pairing, `@in.linewise.app` inbox, API keys, usage & billing.
+
+## Current state (legacy Ticket Scanner)
+
+Everything below describes what exists today: a camera QR/barcode scanner for Cencosud supermarket receipts (Jumbo, Disco, Easy). It will be kept as a legacy intake path while the Linewise surfaces are built.
+
 # Ticket Scanner
 
 ## Local development
