@@ -1,9 +1,9 @@
 import QrLogo from "@/components/QrLogo";
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { getSessionToken } from "@/utils/auth";
 
 export default async function Home() {
-  const signedIn = Boolean((await cookies()).get("token")?.value);
+  const signedIn = Boolean(await getSessionToken());
   return (
     <main className="bg-red-500 relative">
       <div className="min-h-screen flex flex-col gap-6 justify-center items-center">

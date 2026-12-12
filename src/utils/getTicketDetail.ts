@@ -8,7 +8,7 @@ export const getTicketDetails = async (
   _id: string
 ): Promise<Ticket | Error> => {
   const token = await requireToken();
-  const response = await fetch(`${TICKER_APP_URL}/tickets/${_id}`, {
+  const response = await fetch(`${TICKER_APP_URL}/tickets/${encodeURIComponent(_id)}`, {
     cache: "no-store",
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -19,9 +19,8 @@ export const getTicketDetails = async (
     return new Error(response.statusText);
   }
 
-  const data = (await response.json().catch((error) => {
-    throw new Error(error);
-  })) as Ticket;
-
-  return data;
+  // Nest returns an empty body when the ticket is missing or belongs to someone else.
+  const body = await response.text();
+  const ticket: Ticket | null = body ? JSON.parse(body) : null;
+  return ticket ?? new Error("No se encontró el ticket.");
 };
