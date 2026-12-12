@@ -1,14 +1,18 @@
+import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
+  const token = (await cookies()).get("token")?.value;
+  if (!token) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const page = request.nextUrl.searchParams.get("page");
 
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_TICKER_APP_URL}/tickets?page=${page}&limit=10`,
-      { cache: "no-store" }
+      { cache: "no-store", headers: { Authorization: `Bearer ${token}` } }
     );
     const data = await response.json();
+    if (!response.ok) return Response.json(data, { status: response.status });
 
     const totalTickets = data.total;
 

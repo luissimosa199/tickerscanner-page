@@ -8,7 +8,6 @@ const maxUploadBytes = 4 * 1024 * 1024;
 const compressThresholdBytes = 3.2 * 1024 * 1024;
 const maxCanvasEdge = 2400;
 const acceptedTypes = "image/jpeg,image/png,image/webp";
-const accessKeyStorageKey = "tickerscanner_upload_key";
 
 type SelectedPhoto = { file: File; url: string; id: string };
 
@@ -87,7 +86,6 @@ function formatMoney(value: string | null | undefined) {
 
 export default function ReceiptCapture() {
   const [photo, setPhoto] = useState<SelectedPhoto>();
-  const [accessKey, setAccessKey] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [sending, setSending] = useState(false);
   const [savingTicket, setSavingTicket] = useState(false);
@@ -106,16 +104,13 @@ export default function ReceiptCapture() {
   }, []);
 
   useEffect(() => {
-    if (!savedId || !accessKey || status === "saved" || status === "failed") return;
-    const apiUrl = process.env.NEXT_PUBLIC_TICKER_APP_URL?.replace(/\/$/, "");
-    if (!apiUrl) return;
+    if (!savedId || status === "saved" || status === "failed") return;
 
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
       try {
-        const response = await fetch(apiUrl + "/receipt-uploads/" + savedId, {
-          headers: { Authorization: "Bearer " + accessKey },
+        const response = await fetch("/api/receipt-uploads/" + savedId, {
           cache: "no-store",
           signal: controller.signal,
         });
@@ -146,17 +141,7 @@ export default function ReceiptCapture() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [savedId, accessKey, status]);
-
-  function updateAccessKey(value: string) {
-    setAccessKey(value);
-    try {
-      if (value) window.sessionStorage.setItem(accessKeyStorageKey, value);
-      else window.sessionStorage.removeItem(accessKeyStorageKey);
-    } catch {
-      // sessionStorage unavailable
-    }
-  }
+  }, [savedId, status]);
 
   async function selectPhoto(rawFile?: File) {
     if (!rawFile) return;
@@ -172,14 +157,6 @@ export default function ReceiptCapture() {
       const url = URL.createObjectURL(file);
       currentUrl.current = url;
       setPhoto({ file, url, id: crypto.randomUUID() });
-      if (!accessKey) {
-        try {
-          const stored = window.sessionStorage.getItem(accessKeyStorageKey);
-          if (stored) setAccessKey(stored);
-        } catch {
-          // sessionStorage unavailable
-        }
-      }
       setSavedId("");
       setStatus("awaiting_parser");
       setParseResult(null);
@@ -195,29 +172,22 @@ export default function ReceiptCapture() {
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!photo || sending || savedId) return;
-    const apiUrl = process.env.NEXT_PUBLIC_TICKER_APP_URL?.replace(/\/$/, "");
-    if (!apiUrl) {
-      setError("La carga de tickets no está configurada.");
-      return;
-    }
-
     const form = new FormData();
     form.append("photo", photo.file);
     setSending(true);
     setError("");
 
     try {
-      const response = await fetch(apiUrl + "/receipt-uploads", {
+      const response = await fetch("/api/receipt-uploads", {
         method: "POST",
         headers: {
-          Authorization: "Bearer " + accessKey,
           "Idempotency-Key": photo.id,
         },
         body: form,
       });
       if (!response.ok) {
         if (response.status === 401) {
-          setError("La clave de acceso no es válida.");
+          setError("Tu sesión ha vencido. Ingresá nuevamente.");
         } else if (response.status === 413) {
           setError("La imagen supera el tamaño máximo permitido (4 MB).");
         } else if (response.status === 503) {
@@ -241,20 +211,17 @@ export default function ReceiptCapture() {
   }
 
   async function saveToTickets() {
-    if (!savedId || !accessKey || savingTicket || ticketId) return;
-    const apiUrl = process.env.NEXT_PUBLIC_TICKER_APP_URL?.replace(/\/$/, "");
-    if (!apiUrl) return;
+    if (!savedId || savingTicket || ticketId) return;
 
     setSavingTicket(true);
     setError("");
     try {
-      const response = await fetch(`${apiUrl}/receipt-uploads/${savedId}/save`, {
+      const response = await fetch(`/api/receipt-uploads/${savedId}/save`, {
         method: "POST",
-        headers: { Authorization: "Bearer " + accessKey },
       });
       if (!response.ok) {
         if (response.status === 401) {
-          setError("La clave de acceso no es válida.");
+          setError("Tu sesión ha vencido. Ingresá nuevamente.");
         } else {
           setError("No pudimos guardar el ticket en el dashboard.");
         }
@@ -328,21 +295,9 @@ export default function ReceiptCapture() {
 
         {photo && !savedId && (
           <div className="flex flex-col gap-3 border-t border-stone-200 pt-4 sm:flex-row sm:items-end">
-            <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold">
-              Clave de acceso
-              <input
-                type="password"
-                required
-                autoComplete="off"
-                value={accessKey}
-                disabled={sending}
-                onChange={(event) => updateAccessKey(event.target.value)}
-                className="rounded-lg border border-stone-300 px-3 py-2.5 font-normal"
-              />
-            </label>
             <button
               type="submit"
-              disabled={sending || !accessKey}
+              disabled={sending}
               className="rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
               {sending ? "Subiendo…" : "Subir y procesar"}

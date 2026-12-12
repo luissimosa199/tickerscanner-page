@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { requireToken } from "@/utils/auth";
 import ReceiptCapture from "./ReceiptCapture";
 
-export default function ScanPage() {
+export default async function ScanPage() {
+  await requireToken();
   return (
     <main className="min-h-screen bg-stone-100 text-stone-950">
       <header className="border-b border-stone-200 bg-white">
